@@ -5,7 +5,8 @@ import {
   CircleDot,
   Clipboard,
   FolderGit2,
-  GitPullRequest,
+  GitPullRequestArrow,
+  GitPullRequestCreateArrow,
   type LucideIcon,
   MessageCircle,
   Moon,
@@ -27,41 +28,44 @@ interface ExampleCommand {
   readonly kind?: Exclude<GithubItemKind, "pull-request">;
   readonly icon?: string | LucideIcon;
   readonly primary?: CmdFlowActionDefinition<GithubContext, GithubItemData>;
+  readonly actions?: readonly CmdFlowActionDefinition<GithubContext, GithubItemData>[];
 }
 
-function contextualActions(
-  id: string,
-): readonly CmdFlowActionDefinition<GithubContext, GithubItemData>[] {
-  return [
-    {
-      type: "run",
-      id: "copy-url",
-      title: "Copy URL",
-      priority: "secondary",
-      shortcut: { key: "c", mod: true, shift: true },
-      learn: false,
-      run: async () => {
-        if (!navigator.clipboard) throw new Error("Clipboard access is unavailable.");
-        await navigator.clipboard.writeText(`https://github.com/cmdflow/${id}`);
-        return { type: "close", target: "actions" };
-      },
+function copyUrl(id: string): CmdFlowActionDefinition<GithubContext, GithubItemData> {
+  return {
+    type: "run",
+    id: "copy-url",
+    title: "Copy URL",
+    priority: "secondary",
+    shortcut: { key: "c", mod: true, shift: true },
+    learn: false,
+    run: async () => {
+      if (!navigator.clipboard) throw new Error("Clipboard access is unavailable.");
+      await navigator.clipboard.writeText(`https://github.com/cmdflow/${id}`);
+      return { type: "close", target: "actions" };
     },
-    {
-      type: "view",
-      id: "create-related",
-      title: "Create Related Pull Request",
-      target: "main",
-      view: createPullRequestView,
-    },
-    {
-      type: "run",
-      id: "remove",
-      title: "Remove",
-      destructive: true,
-      learn: false,
-      run: () => ({ type: "close", target: "actions" }),
-    },
-  ];
+  };
+}
+
+function createRelated(): CmdFlowActionDefinition<GithubContext, GithubItemData> {
+  return {
+    type: "view",
+    id: "create-related",
+    title: "Create Related Pull Request",
+    target: "main",
+    view: createPullRequestView,
+  };
+}
+
+function removeAction(): CmdFlowActionDefinition<GithubContext, GithubItemData> {
+  return {
+    type: "run",
+    id: "remove",
+    title: "Remove",
+    destructive: true,
+    learn: false,
+    run: () => ({ type: "close", target: "actions" }),
+  };
 }
 
 function exampleCommand({
@@ -72,6 +76,7 @@ function exampleCommand({
   kind = "command",
   icon = "⌘",
   primary,
+  actions = [],
 }: ExampleCommand): GithubCommand {
   const action =
     primary ??
@@ -101,7 +106,7 @@ function exampleCommand({
       accessory: kind === "quicklink" ? "Quicklink" : kind,
     },
     action,
-    actions: contextualActions(id),
+    actions,
   };
 }
 
@@ -155,7 +160,7 @@ const commandDefinitions = [
     title: "Create Pull Request",
     subtitle: "GitHub",
     section: "Suggestions",
-    icon: GitPullRequest,
+    icon: GitPullRequestCreateArrow,
     primary: {
       type: "view",
       id: "open",
@@ -170,7 +175,7 @@ const commandDefinitions = [
     title: "My Pull Requests",
     subtitle: "Browse Pull Requests",
     section: "GitHub",
-    icon: GitPullRequest,
+    icon: GitPullRequestArrow,
     primary: {
       type: "view",
       id: "open",
@@ -179,6 +184,7 @@ const commandDefinitions = [
       target: "main",
       view: pullRequestListView,
     },
+    actions: [copyUrl("pulls"), createRelated()],
   }),
   exampleCommand({
     id: "issues",
@@ -186,6 +192,7 @@ const commandDefinitions = [
     subtitle: "Assigned to You",
     section: "GitHub",
     icon: CircleDot,
+    actions: [copyUrl("issues"), removeAction()],
   }),
   exampleCommand({
     id: "notifications",
@@ -193,6 +200,7 @@ const commandDefinitions = [
     subtitle: "Recent Activity",
     section: "GitHub",
     icon: Bell,
+    actions: [copyUrl("notifications")],
   }),
   exampleCommand({
     id: "docs",
@@ -201,6 +209,7 @@ const commandDefinitions = [
     section: "Quicklinks",
     kind: "quicklink",
     icon: BookOpen,
+    actions: [copyUrl("docs")],
   }),
   exampleCommand({
     id: "repos",
@@ -209,6 +218,7 @@ const commandDefinitions = [
     section: "Quicklinks",
     kind: "quicklink",
     icon: FolderGit2,
+    actions: [copyUrl("repos"), removeAction()],
   }),
 ] satisfies readonly GithubCommand[];
 

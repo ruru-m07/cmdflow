@@ -82,12 +82,17 @@ export function createDomEffects(
       if (!viewport?.isConnected || !active || !viewport.contains(active)) return;
       const box = viewport.getBoundingClientRect();
       const row = active.getBoundingClientRect();
-      const style = active.ownerDocument.defaultView?.getComputedStyle(active);
+      const view = active.ownerDocument.defaultView;
+      const style = view?.getComputedStyle(active);
+      const viewportStyle = view?.getComputedStyle(viewport);
       const marginTop = Number.parseFloat(style?.scrollMarginTop ?? "") || 0;
       const marginBottom = Number.parseFloat(style?.scrollMarginBottom ?? "") || 0;
-      if (row.top - marginTop < box.top) viewport.scrollTop += row.top - marginTop - box.top;
-      else if (row.bottom + marginBottom > box.bottom)
-        viewport.scrollTop += row.bottom + marginBottom - box.bottom;
+      // Padding sits after the rows. Aligning to the border box scrolls that gap out of sight.
+      const top = box.top + (Number.parseFloat(viewportStyle?.paddingTop ?? "") || 0);
+      const bottom = box.bottom - (Number.parseFloat(viewportStyle?.paddingBottom ?? "") || 0);
+      if (row.top - marginTop < top) viewport.scrollTop += row.top - marginTop - top;
+      else if (row.bottom + marginBottom > bottom)
+        viewport.scrollTop += row.bottom + marginBottom - bottom;
     },
     rememberScroll(frame) {
       const viewport = list(frame);

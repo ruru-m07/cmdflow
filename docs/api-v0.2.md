@@ -360,7 +360,10 @@ The high-level adapter vocabulary remains compositional:
 | `Command.Back` | Pop the active surface. |
 | `Command.Close` | Request that the flow close. |
 | `Command.Status` | Render the persistent accessible status region. |
-| Form and confirmation parts | Bind their corresponding view state. |
+| `Command.Form` | Submit the active form view and expose its busy state. |
+| `Command.Field` | Bind one field to a native `<input>` by default. |
+| `useCmdFlowField` / `createCmdFlowField` | Read one field and write its value back. |
+| Form labels, errors, and confirmation parts | Bind their corresponding view state. |
 
 Parts accept native presentation props and refs. Required roles, IDs, and relationships remain
 adapter-owned. Consumer event handlers run first and can cancel internal behavior with
@@ -368,10 +371,10 @@ adapter-owned. Consumer event handlers run first and can cancel internal behavio
 
 ### Element composition
 
-`Command.Dialog`, `Command.List`, `Command.Item`, and `Command.Trigger` accept a function-based
-`render(props)` prop when a design-system component should own the element. Spread every supplied
-prop onto the compatible rendered element: those props carry the ref, event handlers, roles, ARIA
-relationships, and CmdFlow state attributes.
+`Command.Dialog`, `Command.List`, `Command.Item`, `Command.Trigger`, and `Command.Field` accept a
+function-based `render(props)` prop when a design-system component should own the element. Spread
+every supplied prop onto the compatible rendered element: those props carry the ref, event
+handlers, roles, ARIA relationships, and CmdFlow state attributes.
 
 ```tsx
 <Command.Trigger

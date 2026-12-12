@@ -17,7 +17,6 @@ import type {
   DomControllerOptions,
   DomElementBindings,
   EventMode,
-  InputElement,
 } from "./types.js";
 
 export interface NativeDomController extends DomElementBindings {
@@ -245,7 +244,7 @@ export function createNativeController<TContext, TData>({
     });
   }
 
-  function bindField(fieldId: string, element: InputElement, value: Address = "main"): Cleanup {
+  function bindField(fieldId: string, element: HTMLElement, value: Address = "main"): Cleanup {
     const address = ids.address(value);
     const mapKey = `${ids.addressKey(address)}:${fieldId}`;
     elements.fields.set(mapKey, element);

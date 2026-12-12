@@ -8,6 +8,8 @@ import {
   useCmdFlowSelector,
 } from "@cmdflow/react";
 import type { ReactNode } from "react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
 import { ResultItem } from "./result-item";
 import { quietButton } from "./styles";
 
@@ -93,18 +95,32 @@ export function ListView<TData>({
           </Command.Back>
         ) : null}
         <Command.Input
-          className="text-sm min-w-0 flex-1 border-0 bg-transparent px-(--panel-x-inner-gutter) py-4 text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-0 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
+          className="text-sm min-w-0 flex-1 border-0 bg-transparent px-(--panel-x-inner-gutter) pt-4 pb-3 text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-0 focus-visible:-outline-offset-2 focus-visible:outline-foreground"
           aria-label={`Search ${frame.view.title}`}
           name="cmdflow-search"
           autoComplete="off"
           spellCheck={false}
-          placeholder={depth > 1 ? `Search ${frame.view.title.toLowerCase()}…` : "Type a command or search…"}
+          placeholder={
+            depth > 1 ? `Search ${frame.view.title.toLowerCase()}…` : "Type a command or search…"
+          }
         />
       </div>
 
       {annotation}
 
-      <Command.List className="max-h-[min(45dvh,24rem)] scroll-py-15 overflow-y-auto overscroll-contain px-(--panel-x-min-gutter) pb-1.5">
+      <ScrollArea
+        className={cn(
+          "**:data-[slot='scroll-area-thumb']:translate-x-0.5 **:data-[slot='scroll-area-scrollbar']:data-[orientation=vertical]:w-0.5",
+          "**:data-[slot='scroll-area-scrollbar']:hover:data-[orientation=vertical]:transition-all **:data-[slot='scroll-area-scrollbar']:hover:data-[orientation=vertical]:w-1.5",
+        )}
+        viewportProps={{
+          className:
+            "max-h-[min(45dvh,24rem)] scroll-py-15 overscroll-contain px-(--panel-x-min-gutter) pb-1.5",
+          render: <Command.List />,
+          // The search input owns the keyboard. A tab stop here would take arrow keys away from it.
+          tabIndex: -1,
+        }}
+      >
         {sections.map((section) => (
           <Command.Group
             key={section.items[0]?.candidateId ?? section.key}
@@ -125,7 +141,7 @@ export function ListView<TData>({
             ))}
           </Command.Group>
         ))}
-      </Command.List>
+      </ScrollArea>
 
       <Command.Empty className="px-5 py-10 text-center text-sm text-muted-foreground">
         <strong className="block font-medium text-foreground">No Matches</strong>

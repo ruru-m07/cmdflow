@@ -15,7 +15,7 @@ import {
   Shortcut,
 } from "./collection.js";
 import { CancelConfirmation, Confirm, Confirmation, Status, View } from "./feedback.js";
-import { Field, FieldError, FieldLabel, Form, Select, Textarea } from "./forms.js";
+import { Field, FieldError, FieldLabel, Form } from "./forms.js";
 import {
   ActionPanel,
   ActionPanelTrigger,
@@ -58,8 +58,6 @@ export interface CommandPrimitives {
   readonly Back: typeof Back;
   readonly Form: typeof Form;
   readonly Field: typeof Field;
-  readonly Textarea: typeof Textarea;
-  readonly Select: typeof Select;
   readonly FieldLabel: typeof FieldLabel;
   readonly FieldError: typeof FieldError;
   readonly Confirm: typeof Confirm;
@@ -92,8 +90,6 @@ export const Command: CommandPrimitives = {
   Back,
   Form,
   Field,
-  Textarea,
-  Select,
   FieldLabel,
   FieldError,
   Confirm,
