@@ -33,17 +33,16 @@ export function Group({
   className?: string;
   orientation?: VariantProps<typeof groupVariants>["orientation"];
   children: React.ReactNode;
-} & React.ComponentProps<"div">): React.ReactElement {
+} & React.ComponentProps<"fieldset">): React.ReactElement {
   return (
-    <div
-      className={cn(groupVariants({ orientation }), className)}
+    <fieldset
+      className={cn(groupVariants({ orientation }), "m-0 min-w-0 border-0 p-0", className)}
       data-orientation={orientation}
       data-slot="group"
-      role="group"
       {...props}
     >
       {children}
-    </div>
+    </fieldset>
   );
 }
 

@@ -11,12 +11,7 @@ interface ResultItemProps<TData> {
   readonly renderAccessory?: (item: CmdFlowResolvedItem<TData>) => ReactNode;
 }
 
-export function ResultItem<TData>({
-  item,
-  first,
-  renderIcon,
-  renderAccessory,
-}: ResultItemProps<TData>) {
+export function ResultItem<TData>({ item, first, renderIcon }: ResultItemProps<TData>) {
   return (
     <Command.Item
       item={item}
@@ -39,7 +34,6 @@ export function ResultItem<TData>({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-sm">{item.title}</span>
       </span>
-      {/* {renderAccessory?.(item)} */}
     </Command.Item>
   );
 }
