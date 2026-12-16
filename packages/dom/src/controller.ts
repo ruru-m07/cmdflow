@@ -25,6 +25,14 @@ interface FrameOpener {
   readonly element: HTMLElement;
 }
 
+function isNativeFieldElement(
+  element: HTMLElement,
+): element is HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement {
+  return (
+    element.tagName === "INPUT" || element.tagName === "TEXTAREA" || element.tagName === "SELECT"
+  );
+}
+
 /** Lifecycle binding never assumes a flow notification means a framework has committed. */
 export function createDomController<TContext = unknown, TData = unknown>(
   flow: CmdFlow<TContext, TData>,
@@ -153,10 +161,11 @@ export function createDomController<TContext = unknown, TData = unknown>(
         if (form) native.applyAttributes(form, props.getFormProps(address, snapshot));
         for (const field of frame.view.fields) {
           const element = elements.fields.get(`${addressKey}:${field.id}`);
-          if (!element) continue;
+          // Custom controls register for focus only. Their widgets own value and ARIA.
+          if (!element || !isNativeFieldElement(element)) continue;
           const fieldProps = props.getFieldProps(field.id, address, snapshot);
           native.applyAttributes(element, fieldProps);
-          if (field.type === "checkbox")
+          if (field.type === "checkbox" && element.tagName === "INPUT")
             (element as HTMLInputElement).checked = Boolean(fieldProps.checked);
           else if (
             !Array.isArray(fieldProps.value) &&

@@ -38,6 +38,8 @@ export type CmdFlowActionOutcome<TContext = unknown, TData = unknown> =
 export interface CmdFlowActionMetadata<TContext = unknown, TData = unknown> {
   readonly id: string;
   readonly title: string;
+  /** Application-owned icon id. Core does not render it. */
+  readonly icon?: string;
   readonly subtitle?: string;
   readonly keywords?: readonly string[];
   readonly shortcut?: CmdFlowKeybinding;

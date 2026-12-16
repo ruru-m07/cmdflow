@@ -1,11 +1,17 @@
-import type { CmdFlowFormFieldSnapshot, CmdFlowSelectOption } from "@cmdflow/core";
-import { type Accessor, createMemo, For, type JSX, splitProps, useContext } from "solid-js";
+import type {
+  CmdFlowFieldValue,
+  CmdFlowFormFieldSnapshot,
+  CmdFlowSelectOption,
+} from "@cmdflow/core";
+import { type Accessor, createMemo, type JSX, splitProps, useContext } from "solid-js";
 
 import { createBoundProps, renderElement } from "../bindings.js";
 import { SurfaceContext, useCommandContext } from "../context.js";
 import type { ElementProps } from "../merge-props.js";
-import { createAddress, frameFor } from "../selectors.js";
+import { createAddress, frameFor, useCmdFlow } from "../selectors.js";
 import type { SurfaceProps } from "./shared.js";
+
+const NO_OPTIONS: readonly CmdFlowSelectOption[] = [];
 
 function surfaceAccessor(
   requested: Accessor<SurfaceProps["surface"]>,
@@ -33,25 +39,29 @@ export function Form(props: JSX.FormHTMLAttributes<HTMLFormElement> & SurfacePro
 }
 
 export type FieldProps = JSX.InputHTMLAttributes<HTMLInputElement> &
-  SurfaceProps & { readonly fieldId: string };
+  SurfaceProps & {
+    readonly fieldId: string;
+    readonly render?: (props: JSX.InputHTMLAttributes<HTMLInputElement>) => JSX.Element;
+  };
 
-export function createFieldProps(props: FieldProps): JSX.InputHTMLAttributes<HTMLInputElement> {
-  const [local, consumer] = splitProps(props, ["surface", "fieldId"]);
-  const surface = surfaceAccessor(() => local.surface);
-  const { controller, snapshot } = useCommandContext();
-  const address = createAddress(surface);
-  return createBoundProps<HTMLInputElement>(
-    () => controller.getFieldProps(local.fieldId, surface(), snapshot()) as unknown as ElementProps,
-    consumer,
-    (element) => controller.bindField(local.fieldId, element, address()),
-  ) as JSX.InputHTMLAttributes<HTMLInputElement>;
+export interface CmdFlowFieldBinding {
+  readonly field: Accessor<CmdFlowFormFieldSnapshot | undefined>;
+  readonly type: Accessor<CmdFlowFormFieldSnapshot["type"] | undefined>;
+  readonly value: Accessor<CmdFlowFieldValue>;
+  readonly error: Accessor<string | undefined>;
+  readonly options: Accessor<readonly CmdFlowSelectOption[]>;
+  readonly multiple: Accessor<boolean>;
+  /** Props for a native input, textarea, or select. Popup widgets should use `value` and `setValue`. */
+  readonly inputProps: JSX.InputHTMLAttributes<HTMLInputElement>;
+  readonly labelProps: Accessor<{ readonly for: string; readonly children: string }>;
+  readonly errorProps: Accessor<{
+    readonly id: string;
+    readonly "data-cmdflow-part": "field-error";
+    readonly hidden: boolean;
+    readonly children?: string;
+  }>;
+  readonly setValue: (value: CmdFlowFieldValue) => void;
 }
-
-export function Field(props: FieldProps): JSX.Element {
-  return renderElement("input", createFieldProps(props) as ElementProps);
-}
-
-type NamedField = SurfaceProps & { readonly fieldId: string };
 
 const fieldIndexes = new WeakMap<object, ReadonlyMap<string, CmdFlowFormFieldSnapshot>>();
 
@@ -65,95 +75,121 @@ function indexFields(
   return index;
 }
 
-export function Textarea(
-  props: JSX.TextareaHTMLAttributes<HTMLTextAreaElement> & NamedField,
-): JSX.Element {
-  const [local, consumer] = splitProps(props, ["surface", "fieldId"]);
-  const surface = surfaceAccessor(() => local.surface);
-  const { controller, snapshot } = useCommandContext();
-  const address = createAddress(surface);
-  return renderElement(
-    "textarea",
-    createBoundProps<HTMLTextAreaElement>(
-      () =>
-        controller.getFieldProps(local.fieldId, surface(), snapshot()) as unknown as ElementProps,
-      consumer,
-      (element) => controller.bindField(local.fieldId, element, address()),
-    ),
-  );
+function storedValue(
+  value: CmdFlowFieldValue | undefined,
+  field: CmdFlowFormFieldSnapshot | undefined,
+): CmdFlowFieldValue {
+  if (value !== undefined) return value;
+  if (field?.type === "checkbox") return false;
+  if (field?.type === "number") return 0;
+  if (field?.type === "multi-select") return [];
+  return "";
 }
 
-export function Select(
-  props: JSX.SelectHTMLAttributes<HTMLSelectElement> & NamedField,
-): JSX.Element {
-  const [local, consumer] = splitProps(props, ["surface", "fieldId"]);
+/** Bind one form field. Render any control with `inputProps`, or a popup widget with `setValue`. */
+export function createCmdFlowField(
+  props: SurfaceProps & { readonly fieldId: string },
+): CmdFlowFieldBinding {
+  const [local] = splitProps(props, ["fieldId", "surface"]);
   const surface = surfaceAccessor(() => local.surface);
   const { controller, snapshot } = useCommandContext();
+  const flow = useCmdFlow();
   const address = createAddress(surface);
   const field = createMemo(() => {
     const frame = frameFor(snapshot(), surface());
     return frame ? indexFields(frame.view.fields).get(local.fieldId) : undefined;
   });
-  const options = createMemo(() => field()?.options ?? []);
-  const generatedOptions = For<readonly CmdFlowSelectOption[], JSX.Element>({
-    get each() {
-      return options();
-    },
-    children: (option) => renderElement("option", { value: option.value, children: option.label }),
-  });
-
-  return renderElement(
-    "select",
-    createBoundProps<HTMLSelectElement>(
-      () => ({
-        ...(controller.getFieldProps(
-          local.fieldId,
-          surface(),
-          snapshot(),
-        ) as unknown as ElementProps),
-        multiple: consumer.multiple ?? field()?.type === "multi-select",
-        children: generatedOptions,
-      }),
-      consumer,
-      (element) => controller.bindField(local.fieldId, element, address()),
-    ),
+  const value = createMemo(() =>
+    storedValue(frameFor(snapshot(), surface())?.form.values[local.fieldId], field()),
   );
+  const error = createMemo(() => frameFor(snapshot(), surface())?.form.errors[local.fieldId]);
+  const options = createMemo(() => {
+    const current = field();
+    return current?.type === "select" || current?.type === "multi-select"
+      ? current.options
+      : NO_OPTIONS;
+  });
+  const inputProps = createBoundProps<HTMLElement>(
+    () => controller.getFieldProps(local.fieldId, surface(), snapshot()) as unknown as ElementProps,
+    {},
+    (element) => controller.bindField(local.fieldId, element, address()),
+  ) as JSX.InputHTMLAttributes<HTMLInputElement>;
+
+  return {
+    field,
+    type: () => field()?.type,
+    value,
+    error,
+    options,
+    multiple: () => field()?.type === "multi-select",
+    inputProps,
+    labelProps: () => {
+      const dom = controller.getFieldProps(local.fieldId, surface(), snapshot());
+      return { for: dom.id, children: dom["aria-label"] };
+    },
+    errorProps: () => {
+      const message = error();
+      const dom = controller.getFieldErrorProps(local.fieldId, surface(), snapshot());
+      return {
+        id: dom.id,
+        "data-cmdflow-part": "field-error" as const,
+        hidden: !message,
+        children: message,
+      };
+    },
+    setValue: (next) => {
+      const resolved = address();
+      if (resolved.frameId === "absent") return;
+      flow.setField(local.fieldId, next, resolved);
+    },
+  };
 }
+
+export function createFieldProps(props: FieldProps): JSX.InputHTMLAttributes<HTMLInputElement> {
+  const [local, consumer] = splitProps(props, ["surface", "fieldId", "render"]);
+  const surface = surfaceAccessor(() => local.surface);
+  const { controller, snapshot } = useCommandContext();
+  const address = createAddress(surface);
+  return createBoundProps<HTMLElement>(
+    () => controller.getFieldProps(local.fieldId, surface(), snapshot()) as unknown as ElementProps,
+    consumer,
+    (element) => controller.bindField(local.fieldId, element, address()),
+  ) as JSX.InputHTMLAttributes<HTMLInputElement>;
+}
+
+export function Field(props: FieldProps): JSX.Element {
+  const fieldProps = createFieldProps(props);
+  return props.render
+    ? props.render(fieldProps)
+    : renderElement("input", fieldProps as ElementProps);
+}
+
+type NamedField = SurfaceProps & { readonly fieldId: string };
 
 export function FieldLabel(
   props: JSX.LabelHTMLAttributes<HTMLLabelElement> & NamedField,
 ): JSX.Element {
-  const [local, consumer] = splitProps(props, ["surface", "fieldId"]);
-  const surface = surfaceAccessor(() => local.surface);
-  const { controller, snapshot } = useCommandContext();
+  const field = createCmdFlowField(props);
+  const [, consumer] = splitProps(props, ["surface", "fieldId"]);
   return renderElement(
     "label",
-    createBoundProps<HTMLLabelElement>(() => {
-      const field = controller.getFieldProps(local.fieldId, surface(), snapshot());
-      return { for: field.id, children: field["aria-label"] };
-    }, consumer),
+    createBoundProps<HTMLLabelElement>(
+      () => ({ for: field.labelProps().for, children: field.labelProps().children }),
+      consumer,
+    ),
   );
 }
 
 export function FieldError(
   props: JSX.HTMLAttributes<HTMLParagraphElement> & NamedField,
 ): JSX.Element {
-  const [local, consumer] = splitProps(props, ["surface", "fieldId"]);
-  const surface = surfaceAccessor(() => local.surface);
-  const { controller, snapshot } = useCommandContext();
+  const field = createCmdFlowField(props);
+  const [, consumer] = splitProps(props, ["surface", "fieldId"]);
   return renderElement(
     "p",
-    createBoundProps<HTMLParagraphElement>(() => {
-      const error = frameFor(snapshot(), surface())?.form.errors[local.fieldId];
-      return {
-        ...(controller.getFieldErrorProps(
-          local.fieldId,
-          surface(),
-          snapshot(),
-        ) as unknown as ElementProps),
-        children: error,
-        hidden: !error,
-      };
-    }, consumer),
+    createBoundProps<HTMLParagraphElement>(
+      () => field.errorProps() as unknown as ElementProps,
+      consumer,
+    ),
   );
 }

@@ -35,6 +35,7 @@ interface DialogProps {
   readonly role: "dialog";
   readonly "aria-modal": true | undefined;
   readonly tabIndex: -1;
+  readonly onClick: (event: Event) => void;
   readonly onKeyDown: (event: KeyboardEvent) => void;
 }
 
@@ -180,7 +181,7 @@ export interface DomElementBindings {
   bindList(element: HTMLElement, address?: Address): Cleanup;
   registerItem(id: CandidateId, element: HTMLElement, address?: Address): Cleanup;
   bindForm(element: HTMLFormElement, address?: Address): Cleanup;
-  bindField(fieldId: string, element: InputElement, address?: Address): Cleanup;
+  bindField(fieldId: string, element: HTMLElement, address?: Address): Cleanup;
   bindStatus(element: HTMLElement): Cleanup;
   bindConfirmation(element: HTMLElement): Cleanup;
 }

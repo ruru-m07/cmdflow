@@ -5,6 +5,9 @@
     "incremental": true,
     "jsx": "preserve",
     "noEmit": true,
+    "paths": {
+      "@/*": ["./*"]
+    },
     "plugins": [
       {
         "name": "next"

@@ -1,5 +1,3 @@
-import type { InputElement } from "./types.js";
-
 export interface ElementRegistry {
   dialog: HTMLElement | null;
   status: HTMLElement | null;
@@ -7,7 +5,7 @@ export interface ElementRegistry {
   readonly inputs: Map<string, HTMLInputElement>;
   readonly lists: Map<string, HTMLElement>;
   readonly forms: Map<string, HTMLFormElement>;
-  readonly fields: Map<string, InputElement>;
+  readonly fields: Map<string, HTMLElement>;
   readonly items: Map<string, HTMLElement>;
   clear(): void;
 }

@@ -80,8 +80,8 @@ directly.
 
 ## Compose rendered elements
 
-`Command.Dialog`, `Command.List`, `Command.Item`, and `Command.Trigger` support function-based
-element composition:
+`Command.Dialog`, `Command.List`, `Command.Item`, `Command.Trigger`, and `Command.Field` support
+function-based element composition:
 
 ```tsx
 <Command.Trigger render={(props) => <ToolbarButton {...props} />}>
@@ -97,6 +97,11 @@ element; CmdFlow does not clone a child or rely on implicit prop forwarding.
 Use `<Command.Root flow={flow}>` when the application owns registration, sources, ranking services,
 or runtime lifetime. Advanced consumers can compose with `useCmdFlow`, `useCmdFlowSelector`,
 `useCommandFrame`, and the prop hooks.
+
+`useCmdFlowField(fieldId)` is the form binding. `inputProps` drives a native input, textarea, or
+select. Popup widgets, including a design-system select, read `value` and `options` and write
+through `setValue`. `Command.Field` remains a native `<input>` with a `render` prop. CmdFlow does
+not ship textarea or select widgets.
 
 The adapter also provides state-aware `Group`, `Empty`, `Loading`, `Error`, `LoadMore`, `View`,
 `ActionPanel`, form, selection, and confirmation primitives. They present core state without

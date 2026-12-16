@@ -212,6 +212,15 @@ export function createKeyboardController<TContext, TData>({
       }
       return;
     }
+    if (
+      frame?.view.type === "form" &&
+      matchesKeybinding(event, { key: "Enter", mod: true }, apple)
+    ) {
+      // Enter stays available for multiline fields. The modifier submits.
+      event.preventDefault();
+      if (!event.repeat) void flow.submitForm(address);
+      return;
+    }
     if (search && event.key === "Enter" && !event.altKey && !event.shiftKey) {
       const secondary = matchesKeybinding(event, { key: "Enter", mod: true }, apple);
       if (!secondary && (event.metaKey || event.ctrlKey)) return;

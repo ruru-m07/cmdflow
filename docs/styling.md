@@ -38,13 +38,36 @@ CmdFlow does not require or prefer any styling tool.
 ## Custom elements
 
 Use a primitive's `render` contract when the application design system should own the element.
-The rendered component must forward the supplied native props and ref because they carry keyboard,
-focus, and ARIA behavior.
+`Command.Dialog`, `Command.List`, `Command.Item`, `Command.Trigger`, and `Command.Field` accept
+`render`. The rendered component must forward the supplied native props and ref because they carry
+keyboard, focus, and ARIA behavior.
 
 ```tsx
 <Command.Trigger render={(props) => <ToolbarButton {...props} />}>
   Open commands
 </Command.Trigger>
+```
+
+Form controls are not separate primitives. `useCmdFlowField` binds one field. Spread `inputProps`
+onto a native input, textarea, or select, or call `setValue` from a popup widget. A native select
+renders its own options:
+
+```tsx
+const field = useCmdFlowField(fieldId);
+
+if (field.type === "select" || field.type === "multi-select") {
+  return (
+    <select {...field.inputProps} multiple={field.multiple}>
+      {field.options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+return <input {...field.inputProps} />;
 ```
 
 ## Interaction states

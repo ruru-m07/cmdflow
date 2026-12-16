@@ -22,7 +22,7 @@ export class ActionResolver<TContext, TData = unknown> {
   definitions(
     command: CommandDefinition<TContext, TData>,
   ): readonly ActionDefinition<TContext, TData>[] {
-    return command.actions ?? (command.action ? [command.action] : []);
+    return command.action ? [command.action, ...(command.actions ?? [])] : (command.actions ?? []);
   }
 
   evaluate(
@@ -54,6 +54,7 @@ export class ActionResolver<TContext, TData = unknown> {
       return immutable({
         id: action.id,
         title: action.title,
+        icon: action.icon,
         subtitle: action.subtitle,
         shortcut: action.shortcut,
         section: action.section,
@@ -149,6 +150,7 @@ function sameSnapshots(left: readonly ActionSnapshot[], right: readonly ActionSn
         !!other &&
         action.id === other.id &&
         action.title === other.title &&
+        action.icon === other.icon &&
         action.subtitle === other.subtitle &&
         action.section === other.section &&
         action.destructive === other.destructive &&
