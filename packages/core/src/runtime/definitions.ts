@@ -66,6 +66,7 @@ function validateAction<TContext, TData>(
   assertRecord(action, path);
   assertIdentifier(action.id, `${path}.id`);
   assertIdentifier(action.title, `${path}.title`);
+  if (action.icon !== undefined) assertIdentifier(action.icon, `${path}.icon`);
   if (action.visible !== undefined) assertFunction(action.visible, `${path}.visible`);
   if (action.enabled !== undefined) assertFunction(action.enabled, `${path}.enabled`);
   if (

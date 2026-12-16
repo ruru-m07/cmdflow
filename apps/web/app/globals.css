@@ -183,7 +183,7 @@
     var(--color-neutral-500) 90%,
     var(--color-black)
   );
-  --accent: --alpha(var(--color-black) / 4%);
+  --accent: --alpha(var(--color-black) / 6%);
   --accent-foreground: var(--color-neutral-800);
   --destructive: var(--color-red-500);
   --destructive-foreground: var(--color-red-700);

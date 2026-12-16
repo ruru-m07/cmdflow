@@ -7,6 +7,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { CommandPalette } from "./command-palette/command-palette";
 import {
   renderGithubAccessory,
+  renderGithubActionIcon,
   renderGithubAnnotation,
   renderGithubIcon,
 } from "./github-example/presentation";
@@ -30,6 +31,7 @@ export default function Home() {
             renderListAnnotation={renderGithubAnnotation}
             renderItemIcon={renderGithubIcon}
             renderItemAccessory={renderGithubAccessory}
+            renderActionIcon={renderGithubActionIcon}
           />
         </Command.Root>
         <ModeToggle />

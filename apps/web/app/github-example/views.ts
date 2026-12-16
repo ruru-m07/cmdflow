@@ -1,5 +1,7 @@
 import type { CmdFlowViewDefinition } from "@cmdflow/react";
+import { Check, GitPullRequestCreateArrow } from "lucide-react";
 import { github } from "./definitions";
+import { registerActionIcon } from "./icons";
 import type { GithubContext, GithubItemData } from "./types";
 
 export const pullRequestListView = github.view({
@@ -41,6 +43,7 @@ export const createPullRequestView = github.form({
     type: "run",
     id: "create",
     title: "Create Pull Request",
+    icon: registerActionIcon("create", GitPullRequestCreateArrow),
     run: ({ values }) => {
       if (!values.title.trim()) return { type: "stay" };
       return { type: "pop-view", target: "main" };
@@ -62,6 +65,7 @@ export function createPullRequestDetailView(
         type: "run",
         id: "review",
         title: "Mark Reviewed",
+        icon: registerActionIcon("review", Check),
         priority: "primary",
         run: () => ({ type: "pop-view", target: "main" }),
       },

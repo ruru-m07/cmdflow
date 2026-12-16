@@ -1,66 +1,97 @@
 "use client";
 
-import { type CmdFlowResolvedItem, Command, useCmdFlowSelector } from "@cmdflow/react";
-import { quietButton } from "./styles";
+import {
+  type CmdFlowActionSnapshot,
+  type CmdFlowKeybinding,
+  type CmdFlowResolvedItem,
+  Command,
+} from "@cmdflow/react";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Kbd } from "@/components/ui/kbd";
+import { cn } from "@/lib/utils";
 
-function ActionItem({ item }: { readonly item: CmdFlowResolvedItem }) {
+export function getShortcutLabel(shortcut: CmdFlowKeybinding): string {
+  return [
+    shortcut.mod ? "Mod" : null,
+    shortcut.ctrl ? "⌃" : null,
+    shortcut.meta ? "⌘" : null,
+    shortcut.alt ? "⌥" : null,
+    shortcut.shift ? "⇧" : null,
+    shortcut.key === "Enter"
+      ? "↵"
+      : shortcut.key === " "
+        ? "Space"
+        : shortcut.key.toUpperCase(),
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function ActionItem({
+  item,
+  renderIcon,
+}: {
+  readonly item: CmdFlowResolvedItem;
+  readonly renderIcon?: (action: CmdFlowActionSnapshot) => ReactNode;
+}) {
   const action =
-    item.actions.find((candidate) => candidate.priority === "primary") ?? item.actions[0];
+    item.actions.find((candidate) => candidate.priority === "primary") ??
+    item.actions[0];
+  const icon = action ? renderIcon?.(action) : null;
 
   return (
-    <Command.Item
-      item={item}
-      className="group flex min-h-9 touch-manipulation select-none items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs text-foreground data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 data-[state=active]:bg-foreground data-[state=active]:text-canvas forced-colors:data-[state=active]:outline forced-colors:data-[state=active]:outline-1 [@media(pointer:coarse)]:min-h-11"
+    <Button
+      variant="ghost"
+      className={cn(
+        "w-full justify-between border-none pr-1.5 shadow-none data-[state=active]:bg-accent",
+        action?.destructive
+          ? "text-destructive-foreground hover:bg-destructive/10 data-[state=active]:bg-destructive/10 data-pressed:bg-destructive/20 *:data-[slot=button-loading-indicator]:text-foreground"
+          : undefined,
+      )}
+      render={<Command.Item item={item} />}
     >
-      <span className="min-w-0 flex-1">
-        <span
-          className={
-            action?.destructive
-              ? "font-semibold underline decoration-foreground/40 underline-offset-4 group-data-[state=active]:decoration-canvas/40"
-              : undefined
-          }
-        >
-          {item.title}
-        </span>
-        {item.disabledReason ? (
-          <small className="mt-0.5 block truncate text-[0.625rem] text-muted-foreground group-data-[state=active]:text-canvas/70">
-            {item.disabledReason}
-          </small>
+      <span className="flex items-center gap-2">
+        {icon}
+        {item.title}
+      </span>
+      <span>
+        {action?.shortcut ? (
+          <Kbd>{getShortcutLabel(action.shortcut)}</Kbd>
         ) : null}
       </span>
-      <Command.Shortcut className="rounded border border-border-strong bg-panel px-1.5 py-0.5 font-mono text-[0.5625rem] text-muted-foreground group-data-[state=active]:border-canvas/30 group-data-[state=active]:bg-canvas group-data-[state=active]:text-foreground" />
-      {action?.hasChildren ? <span aria-hidden="true">›</span> : null}
-    </Command.Item>
+    </Button>
   );
 }
 
-export function ActionPanel() {
-  const actionFrame = useCmdFlowSelector((snapshot) => snapshot.actionFrame);
-
+export function ActionPanel({
+  renderActionIcon,
+}: {
+  readonly renderActionIcon?: (action: CmdFlowActionSnapshot) => ReactNode;
+}) {
   return (
     <Command.ActionPanel
-      className="absolute inset-x-2 bottom-14 z-20 overflow-hidden rounded-lg border border-border-strong bg-panel-raised shadow-xl sm:right-3 sm:left-auto sm:w-[22rem]"
+      className={cn(
+        "absolute inset-x-2 bottom-14 z-20 sm:right-3 sm:left-auto sm:w-88 pt-1",
+        "bg-[color-mix(in_oklab,var(--color-black)_3%,var(--color-white))] border rounded-xl",
+      )}
       aria-label="Contextual actions"
     >
-      <div className="flex min-h-10 items-center gap-2 border-b border-border px-1.5 py-1 [@media(pointer:coarse)]:min-h-11">
-        <Command.Back className={`${quietButton} border-transparent bg-transparent px-2`}>
-          <span aria-hidden="true">←</span>
-          <span className="sr-only">Back to previous actions</span>
-        </Command.Back>
-        <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
-          {actionFrame?.view.title ?? "Actions"}
-        </span>
-      </div>
-      <Command.Input
-        className="min-h-10 w-full border-0 border-b border-border bg-transparent px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground [@media(pointer:coarse)]:min-h-11"
-        aria-label="Search actions"
-        name="cmdflow-action-search"
-        autoComplete="off"
-        spellCheck={false}
+      <Input
+        render={<Command.Input />}
         placeholder="Search actions…"
+        unstyled
+        className="text-sm min-w-0 flex-1 border-0 bg-transparent px-1 pt-4 pb-3 text-foreground placeholder:text-muted-foreground/70"
       />
-      <Command.List className="max-h-64 overflow-y-auto overscroll-contain p-1">
-        {(item) => <ActionItem key={item.candidateId} item={item} />}
+      <Command.List className="max-h-64 overflow-y-auto overscroll-contain bg-popover rounded-xl border p-1">
+        {(item) => (
+          <ActionItem
+            key={item.candidateId}
+            item={item}
+            renderIcon={renderActionIcon}
+          />
+        )}
       </Command.List>
       <Command.Empty className="px-4 py-8 text-center text-xs text-muted-foreground">
         No actions found

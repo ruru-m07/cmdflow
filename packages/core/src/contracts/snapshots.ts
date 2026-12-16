@@ -28,6 +28,7 @@ export interface CmdFlowViewSnapshot {
 export interface CmdFlowActionSnapshot {
   readonly id: string;
   readonly title: string;
+  readonly icon?: string;
   readonly subtitle?: string;
   readonly shortcut?: CmdFlowKeybinding;
   readonly section?: string;

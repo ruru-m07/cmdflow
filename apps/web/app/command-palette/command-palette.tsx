@@ -3,17 +3,18 @@
 import {
   type CmdFlowActionSnapshot,
   type CmdFlowFrameSnapshot,
-  type CmdFlowKeybinding,
   type CmdFlowResolvedItem,
   Command,
   useCmdFlow,
   useCmdFlowSelector,
 } from "@cmdflow/react";
+import { CircleAlertIcon } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
-import { ActionPanel } from "./action-panel";
+import { ActionPanel, getShortcutLabel } from "./action-panel";
 import { Confirmation } from "./confirmation";
 import { DetailView } from "./detail-view";
 import { FormView } from "./form-view";
@@ -28,6 +29,7 @@ export interface CommandPaletteProps<TData = unknown> {
   readonly renderListAnnotation?: (context: ListViewContext<TData>) => ReactNode;
   readonly renderItemIcon?: (item: CmdFlowResolvedItem<TData>) => ReactNode;
   readonly renderItemAccessory?: (item: CmdFlowResolvedItem<TData>) => ReactNode;
+  readonly renderActionIcon?: (action: CmdFlowActionSnapshot) => ReactNode;
   readonly renderFooter?: (context: PaletteFooterContext<TData>) => ReactNode;
 }
 
@@ -66,25 +68,6 @@ function ActiveView<TData>({
       }}
     </Command.View>
   );
-}
-
-function formatShortcut(shortcut: CmdFlowKeybinding | undefined, fallback: string): string {
-  if (!shortcut) return fallback;
-  const key =
-    shortcut.key.toLowerCase() === "enter"
-      ? "↵"
-      : shortcut.key.length === 1
-        ? shortcut.key.toUpperCase()
-        : shortcut.key;
-  return [
-    shortcut.mod || shortcut.meta ? "⌘" : null,
-    shortcut.ctrl ? "⌃" : null,
-    shortcut.alt ? "⌥" : null,
-    shortcut.shift ? "⇧" : null,
-    key,
-  ]
-    .filter(Boolean)
-    .join("");
 }
 
 function FooterAction({
@@ -137,12 +120,17 @@ function DefaultFooter({ frame: mainFrame }: { readonly frame: CmdFlowFrameSnaps
             title={frame.form.submitting ? "Submitting…" : submit.title}
             shortcut="⌘↵"
             disabled={frame.form.submitting}
-            onClick={() => void flow.submitForm({ surface: frame.surface, frameId: frame.id })}
+            onClick={() =>
+              void flow.submitForm({
+                surface: frame.surface,
+                frameId: frame.id,
+              })
+            }
           />
         ) : primary ? (
           <FooterAction
             title={primary.title}
-            shortcut={formatShortcut(primary.shortcut, "↵")}
+            shortcut={getShortcutLabel(primary.shortcut ?? { key: "Enter" })}
             disabled={primary.disabled}
             onClick={() => run(primary.id)}
           />
@@ -152,7 +140,7 @@ function DefaultFooter({ frame: mainFrame }: { readonly frame: CmdFlowFrameSnaps
             <Command.Separator className="h-4 w-px bg-border" />
             <FooterAction
               title={action.title}
-              shortcut={formatShortcut(action.shortcut, "↵")}
+              shortcut={getShortcutLabel(action.shortcut ?? { key: "Enter" })}
               disabled={action.disabled}
               onClick={() => run(action.id)}
             />
@@ -176,6 +164,7 @@ export function CommandPalette<TData = unknown>({
   renderListAnnotation,
   renderItemIcon,
   renderItemAccessory,
+  renderActionIcon,
   renderFooter,
 }: CommandPaletteProps<TData>) {
   const frame = useCmdFlowSelector<CmdFlowFrameSnapshot<TData>, unknown, TData>(
@@ -213,17 +202,17 @@ export function CommandPalette<TData = unknown>({
       />
 
       {executionError ? (
-        <p
-          className="mx-3 mb-3 rounded-md border border-border-strong border-l-2 border-l-foreground bg-panel-raised p-3 text-xs text-foreground"
-          role="alert"
-        >
-          {executionError}
-        </p>
+        <div className="p-(--panel-x-min-gutter)">
+          <Alert variant="error">
+            <CircleAlertIcon aria-label="Error" role="img" />
+            <AlertTitle>{executionError}</AlertTitle>
+          </Alert>
+        </div>
       ) : null}
 
       {footer ?? <DefaultFooter frame={frame} />}
 
-      <ActionPanel />
+      <ActionPanel renderActionIcon={renderActionIcon} />
       <Confirmation />
       <Command.Status className="sr-only" />
     </Command.Dialog>

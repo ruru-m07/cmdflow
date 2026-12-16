@@ -1,11 +1,12 @@
 import type { CmdFlowResultSource } from "@cmdflow/react";
 import { GitPullRequest } from "lucide-react";
 import { github } from "./definitions";
-import { registerCommandIcon } from "./icons";
+import { registerActionIcon, registerCommandIcon } from "./icons";
 import type { GithubContext, GithubItemData } from "./types";
 import { createPullRequestDetailView } from "./views";
 
 const pullRequestIcon = registerCommandIcon("pull-request", GitPullRequest);
+const openPullRequestIcon = registerActionIcon("open-pull-request", GitPullRequest);
 
 const pullRequests = [
   "Preserve Search When Navigating Back",
@@ -66,6 +67,7 @@ export const pullRequestSource = github.source({
           type: "view" as const,
           id: "open",
           title: "Open Pull Request",
+          icon: openPullRequestIcon,
           priority: "primary" as const,
           target: "main" as const,
           view: createPullRequestDetailView(title, number),

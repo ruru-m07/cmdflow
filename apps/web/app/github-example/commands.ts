@@ -4,6 +4,8 @@ import {
   BookOpen,
   CircleDot,
   Clipboard,
+  Copy,
+  CornerDownLeft,
   FolderGit2,
   GitPullRequestArrow,
   GitPullRequestCreateArrow,
@@ -12,9 +14,10 @@ import {
   Moon,
   Power,
   Smile,
+  Trash,
 } from "lucide-react";
 import { github } from "./definitions";
-import { registerCommandIcon } from "./icons";
+import { registerActionIcon, registerCommandIcon } from "./icons";
 import type { GithubContext, GithubItemData, GithubItemKind } from "./types";
 import { createPullRequestView, pullRequestListView } from "./views";
 
@@ -36,8 +39,9 @@ function copyUrl(id: string): CmdFlowActionDefinition<GithubContext, GithubItemD
     type: "run",
     id: "copy-url",
     title: "Copy URL",
+    icon: registerActionIcon("copy-url", Copy),
     priority: "secondary",
-    shortcut: { key: "c", mod: true, shift: true },
+    shortcut: { key: "c", shift: true },
     learn: false,
     run: async () => {
       if (!navigator.clipboard) throw new Error("Clipboard access is unavailable.");
@@ -52,6 +56,7 @@ function createRelated(): CmdFlowActionDefinition<GithubContext, GithubItemData>
     type: "view",
     id: "create-related",
     title: "Create Related Pull Request",
+    icon: registerActionIcon("create-related", GitPullRequestCreateArrow),
     target: "main",
     view: createPullRequestView,
   };
@@ -62,6 +67,7 @@ function removeAction(): CmdFlowActionDefinition<GithubContext, GithubItemData> 
     type: "run",
     id: "remove",
     title: "Remove",
+    icon: registerActionIcon("remove", Trash),
     destructive: true,
     learn: false,
     run: () => ({ type: "close", target: "actions" }),
@@ -89,6 +95,7 @@ function exampleCommand({
           : kind === "quicklink"
             ? "Open Link"
             : "Open Command",
+      icon: registerActionIcon("open", CornerDownLeft),
       priority: "primary",
       run: () => ({ type: "close" }),
     } satisfies CmdFlowActionDefinition<GithubContext, GithubItemData>);
@@ -135,6 +142,7 @@ const commandDefinitions = [
       type: "run",
       id: "shut-down",
       title: "Shut Down",
+      icon: registerActionIcon("shut-down", Power),
       priority: "primary",
       destructive: true,
       run: () => ({ type: "close" }),
@@ -165,6 +173,7 @@ const commandDefinitions = [
       type: "view",
       id: "open",
       title: "Create Pull Request",
+      icon: registerActionIcon("create-pull-request", GitPullRequestCreateArrow),
       priority: "primary",
       target: "main",
       view: createPullRequestView,
@@ -180,6 +189,7 @@ const commandDefinitions = [
       type: "view",
       id: "open",
       title: "Browse Pull Requests",
+      icon: registerActionIcon("browse-pull-requests", GitPullRequestArrow),
       priority: "primary",
       target: "main",
       view: pullRequestListView,
