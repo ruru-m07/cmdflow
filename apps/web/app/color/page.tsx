@@ -46,11 +46,7 @@ const ColorPage = () => {
   return (
     <div className="grid grid-cols-8 justify-self-start">
       {colors.map((color) => (
-        <div
-          className={cn("size-30")}
-          key={color}
-          style={{ backgroundColor: `var(${color})` }}
-        >
+        <div className={cn("size-30")} key={color} style={{ backgroundColor: `var(${color})` }}>
           <span className="text-xs text-red-500">{color}</span>
         </div>
       ))}

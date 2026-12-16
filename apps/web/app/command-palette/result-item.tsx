@@ -1,8 +1,8 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { type CmdFlowResolvedItem, Command } from "@cmdflow/react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 interface ResultItemProps<TData> {
   readonly item: CmdFlowResolvedItem<TData>;
@@ -30,7 +30,7 @@ export function ResultItem<TData>({
       <span
         className={cn(
           "grid shrink-0 text-sm text-muted-foreground",
-          "group-data-[state=active]:text-foreground"
+          "group-data-[state=active]:text-foreground",
         )}
         aria-hidden="true"
       >

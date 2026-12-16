@@ -19,11 +19,7 @@ export function getShortcutLabel(shortcut: CmdFlowKeybinding): string {
     shortcut.meta ? "⌘" : null,
     shortcut.alt ? "⌥" : null,
     shortcut.shift ? "⇧" : null,
-    shortcut.key === "Enter"
-      ? "↵"
-      : shortcut.key === " "
-        ? "Space"
-        : shortcut.key.toUpperCase(),
+    shortcut.key === "Enter" ? "↵" : shortcut.key === " " ? "Space" : shortcut.key.toUpperCase(),
   ]
     .filter(Boolean)
     .join(" ");
@@ -37,8 +33,7 @@ function ActionItem({
   readonly renderIcon?: (action: CmdFlowActionSnapshot) => ReactNode;
 }) {
   const action =
-    item.actions.find((candidate) => candidate.priority === "primary") ??
-    item.actions[0];
+    item.actions.find((candidate) => candidate.priority === "primary") ?? item.actions[0];
   const icon = action ? renderIcon?.(action) : null;
 
   return (
@@ -56,11 +51,7 @@ function ActionItem({
         {icon}
         {item.title}
       </span>
-      <span>
-        {action?.shortcut ? (
-          <Kbd>{getShortcutLabel(action.shortcut)}</Kbd>
-        ) : null}
-      </span>
+      <span>{action?.shortcut ? <Kbd>{getShortcutLabel(action.shortcut)}</Kbd> : null}</span>
     </Button>
   );
 }
@@ -85,13 +76,7 @@ export function ActionPanel({
         className="text-sm min-w-0 flex-1 border-0 bg-transparent px-1 pt-4 pb-3 text-foreground placeholder:text-muted-foreground/70"
       />
       <Command.List className="max-h-64 overflow-y-auto overscroll-contain bg-popover rounded-xl border p-1">
-        {(item) => (
-          <ActionItem
-            key={item.candidateId}
-            item={item}
-            renderIcon={renderActionIcon}
-          />
-        )}
+        {(item) => <ActionItem key={item.candidateId} item={item} renderIcon={renderActionIcon} />}
       </Command.List>
       <Command.Empty className="px-4 py-8 text-center text-xs text-muted-foreground">
         No actions found

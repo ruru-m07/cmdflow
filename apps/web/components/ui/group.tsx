@@ -87,6 +87,6 @@ export function GroupSeparator({
 
 export {
   Group as ButtonGroup,
-  GroupText as ButtonGroupText,
   GroupSeparator as ButtonGroupSeparator,
+  GroupText as ButtonGroupText,
 };
