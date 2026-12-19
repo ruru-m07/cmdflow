@@ -4,15 +4,15 @@ import { Command } from "@cmdflow/react";
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { CommandPalette } from "./command-palette/command-palette";
+import { CommandPalette } from "../components/command-palette/command-palette";
 import {
   renderGithubAccessory,
   renderGithubActionIcon,
   renderGithubAnnotation,
   renderGithubIcon,
-} from "./github-example/presentation";
-import type { GithubItemData } from "./github-example/types";
-import { useGithubFlow } from "./github-example/use-github-flow";
+} from "../components/github-example/presentation";
+import type { GithubItemData } from "../components/github-example/types";
+import { useGithubFlow } from "../components/github-example/use-github-flow";
 
 const DOM_OPTIONS = { openShortcut: { key: "k", mod: true } } as const;
 
